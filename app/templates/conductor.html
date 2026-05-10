@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+{% block title %}Conductor Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- ── Login Screen ──────────────────────────────────────────── -->
+  <div id="loginScreen">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+          <div class="bp-conductor-avatar mx-auto mb-3">
+            <i class="bi bi-person-badge-fill"></i>
+          </div>
+          <h2 class="bp-section-title">Conductor Portal</h2>
+          <p class="opacity-60 small">Select your bus and enter your PIN to access the dashboard.</p>
+        </div>
+        <div class="bp-card">
+          <div class="bp-card-body">
+            <div class="mb-3">
+              <label class="bp-label"><i class="bi bi-bus-front me-1"></i>Select Your Bus</label>
+              <select class="form-select bp-select" id="loginBusId">
+                {% for bus in buses %}
+                <option value="{{ bus.bus_id }}">{{ bus.bus_number }} — {{ bus.route_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-4">
+              <label class="bp-label"><i class="bi bi-lock me-1"></i>Conductor PIN</label>
+              <input type="password" class="form-control bp-input text-center bp-mono"
+                     id="loginPin" placeholder="• • • •" maxlength="6" inputmode="numeric" />
+            </div>
+            <div id="loginError" class="alert alert-danger d-none py-2 small mb-3"></div>
+            <button class="btn btn-warning w-100 fw-bold btn-lg" id="loginBtn">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+          </div>
+        </div>
+        <div class="text-center mt-3 small opacity-50">
+          Demo PINs — Bus 1: 1111 &nbsp;|&nbsp; Bus 2: 2222 &nbsp;|&nbsp; Bus 3: 3333
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Dashboard ──────────────────────────────────────────────── -->
+  <div id="dashboard" style="display:none;">
+
+    <!-- Top Bar -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bp-conductor-avatar-sm"><i class="bi bi-person-badge-fill"></i></div>
+        <div>
+          <div class="fw-bold" id="dbConductorName">Conductor</div>
+          <div class="small opacity-60" id="dbBusRoute">Route</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="bp-live-dot-wrap" id="wsStatus">
+          <span class="bp-live-dot" id="wsLiveDot"></span>
+          <span id="wsStatusText" class="small">Disconnected</span>
+        </span>
+        <button class="btn btn-outline-danger btn-sm" id="logoutBtn">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- ── Left Column: Location + Stats ─────────── -->
+      <div class="col-lg-6">
+
+        <!-- Bus Card -->
+        <div class="bp-card mb-4">
+          <div class="bp-card-header">
+            <i class="bi bi-bus-front-fill me-2 text-warning"></i>
+            <span id="dbBusNumber">Bus</span>
+          </div>
+          <div class="bp-card-body">
+            <div class="row g-3 text-center mb-3">
+              <div class="col-4">
+                <div class="bp-stat-sm">
+                  <div class="bp-stat-num-sm" id="statVerified">0</div>
+                  <div class="bp-stat-label-sm">Verified</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="bp-stat-sm border-start border-end border-secondary">
+                  <div class="bp-stat-num-sm" id="statWatchers">0</div>
+                  <div class="bp-stat-label-sm">Watching</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="bp-stat-sm">
+                  <div class="bp-stat-num-sm" id="statSpeed">0</div>
+                  <div class="bp-stat-label-sm">km/h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Scans -->
+        <div class="bp-card">
+          <div class="bp-card-header">
+            <i class="bi bi-list-check me-2 text-warning"></i>Recent Scans
+            <span class="ms-auto badge bg-warning text-dark" id="scanCount">0</span>
+          </div>
+          <div class="bp-card-body p-0">
+            <div id="scanList" style="max-height:300px; overflow-y:auto;">
+              <div class="text-center py-4 opacity-40 small" id="noScans">
+                <i class="bi bi-qr-code-scan d-block fs-3 mb-2"></i>
+                No scans yet
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Right Column: QR Scanner ──────────────── -->
+      <div class="col-lg-6">
+        <div class="bp-card h-100">
+          <div class="bp-card-header">
+            <i class="bi bi-qr-code-scan me-2 text-warning"></i>Ticket Scanner
+          </div>
+          <div class="bp-card-body d-flex flex-column">
+
+            <!-- Scanner viewport -->
+            <div class="bp-scanner-wrap position-relative mx-auto mb-3">
+              <video id="scannerVideo" autoplay playsinline muted
+                     style="width:100%; border-radius:12px; background:#000;"></video>
+              <canvas id="scannerCanvas" style="display:none;"></canvas>
+              <div class="bp-scanner-overlay">
+                <div class="bp-scanner-frame"></div>
+                <div class="bp-scanner-line"></div>
+              </div>
+              <div id="scannerPlaceholder" class="bp-scanner-placeholder">
+                <i class="bi bi-camera-video fs-1 opacity-40"></i>
+                <p class="small opacity-50 mt-2 mb-0">Camera will appear here</p>
+              </div>
+            </div>
+
+            <!-- Scanner Controls -->
+            <div class="d-flex gap-2 mb-4">
+              <button class="btn btn-warning flex-grow-1 fw-bold" id="startScanBtn">
+                <i class="bi bi-camera me-2"></i>Start Camera
+              </button>
+              <button class="btn btn-warning flex-grow-1 fw-bold" id="stopScanBtn" style="display:none;">
+                <i class="bi bi-camera-video-off"></i> Stop Camera
+              </button>
+            </div>
+
+            <!-- Manual Input -->
+            <div class="mb-3">
+              <label class="bp-label small"><i class="bi bi-keyboard me-1"></i>Or enter ticket code manually</label>
+              <div class="input-group">
+                <input type="text" class="form-control bp-input bp-mono text-uppercase"
+                       id="manualCode" placeholder="BUSTICKET:XXXXXXXXXXXX:TOKEN" />
+                <button class="btn btn-outline-warning" id="manualVerifyBtn">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Display -->
+            <div id="verifyResult" style="display:none;"></div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+let authBus = null;
+let ws = null;
+let watchId = null;
+let videoStream = null;
+let scanInterval = null;
+let scanCount = 0;
+let verifiedCount = 0;
+
+// ─── Login ────────────────────────────────────────────────────────────────────
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const busId = document.getElementById('loginBusId').value;
+  const pin   = document.getElementById('loginPin').value;
+  const errEl = document.getElementById('loginError');
+  errEl.classList.add('d-none');
+
+  const res  = await fetch('/conductor/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ bus_id: parseInt(busId), pin })
+  });
+  const data = await res.json();
+  console.log(data)
+  if (!data.success) {
+    errEl.textContent = data.message || 'Invalid credentials';
+    errEl.classList.remove('d-none');
+    return;
+  }
+
+  authBus = data.bus;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('dbConductorName').textContent = authBus.conductor;
+  document.getElementById('dbBusRoute').textContent = `${authBus.route}: ${authBus.from} → ${authBus.to}`;
+  document.getElementById('dbBusNumber').textContent = authBus.number;
+
+
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  disconnectAll();
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'block';
+  document.getElementById('loginPin').value = '';
+  authBus = null;
+});
+
+// ─── QR Scanner ───────────────────────────────────────────────────────────────
+const video   = document.getElementById('scannerVideo');
+const canvas  = document.getElementById('scannerCanvas');
+const ctx     = canvas.getContext('2d', { willReadFrequently: true });
+const placeholder = document.getElementById('scannerPlaceholder');
+
+document.getElementById('startScanBtn').addEventListener('click', startCamera);
+document.getElementById('stopScanBtn').addEventListener('click',  stopCamera);
+
+async function startCamera() {
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
+    });
+    video.srcObject = videoStream;
+    placeholder.style.display = 'none';
+    document.getElementById('startScanBtn').style.display = 'none';
+    document.getElementById('stopScanBtn').style.display  = 'inline-flex';
+    scanInterval = setInterval(scanFrame, 300);
+  } catch (e) {
+    showResult({ valid: false, message: 'Camera access denied: ' + e.message });
+  }
+}
+
+function stopCamera() {
+  clearInterval(scanInterval);
+  if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+  video.srcObject = null;
+  placeholder.style.display = 'flex';
+  document.getElementById('startScanBtn').style.display = 'inline-flex';
+  document.getElementById('stopScanBtn').style.display  = 'none';
+}
+
+let lastScanned = '';
+function scanFrame() {
+  if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  ctx.drawImage(video, 0, 0);
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+  if (code && code.data !== lastScanned) {
+    lastScanned = code.data;
+    setTimeout(() => { lastScanned = ''; }, 3000);
+    verifyTicket(code.data);
+  }
+}
+
+// ─── Ticket Verification ──────────────────────────────────────────────────────
+document.getElementById('manualVerifyBtn').addEventListener('click', () => {
+  const code = document.getElementById('manualCode').value.trim();
+  if (code) verifyTicket(code);
+});
+document.getElementById('manualCode').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const code = document.getElementById('manualCode').value.trim();
+    if (code) verifyTicket(code);
+  }
+});
+
+async function verifyTicket(qrData) {
+  const res  = await fetch('/conductor/verify-ticket', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ qr: qrData })
+  });
+  const data = await res.json();
+  showResult(data);
+  if (data.valid) {
+    verifiedCount++;
+    document.getElementById('statVerified').textContent = verifiedCount;
+    addScanEntry(data.ticket, true);
+  } else {
+    addScanEntry({ uid: qrData.slice(0, 20), passenger: '—' }, false, data.message);
+  }
+}
+
+function showResult(data) {
+  const el = document.getElementById('verifyResult');
+  el.style.display = 'block';
+  if (data.valid) {
+    const t = data.ticket;
+    el.innerHTML = `
+      <div class="bp-verify-success">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="bi bi-check-circle-fill fs-4"></i>
+          <span class="fw-bold fs-5">Valid Ticket ✓</span>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><div class="bp-vd-label">Passenger</div><div class="bp-vd-val">${t.passenger}</div></div>
+          <div class="col-6"><div class="bp-vd-label">Phone</div><div class="bp-vd-val">${t.phone}</div></div>
+          <div class="col-6"><div class="bp-vd-label">From</div><div class="bp-vd-val">${t.from}</div></div>
+          <div class="col-6"><div class="bp-vd-label">To</div><div class="bp-vd-val">${t.to}</div></div>
+          <div class="col-6"><div class="bp-vd-label">Passengers</div><div class="bp-vd-val">${t.passengers}</div></div>
+          <div class="col-6"><div class="bp-vd-label">Amount</div><div class="bp-vd-val text-warning fw-bold">₹${t.price}</div></div>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="bp-verify-fail">
+        <i class="bi bi-x-circle-fill me-2"></i>
+        <span>${data.message}</span>
+        ${data.already_used ? `<div class="small mt-1 opacity-70">Used by: ${data.ticket?.passenger || '—'}</div>` : ''}
+      </div>`;
+  }
+  setTimeout(() => { el.style.display = 'none'; }, 8000);
+}
+
+function addScanEntry(ticket, valid, reason) {
+  document.getElementById('noScans').style.display = 'none';
+  scanCount++;
+  document.getElementById('scanCount').textContent = scanCount;
+  const list = document.getElementById('scanList');
+  const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  const div = document.createElement('div');
+  div.className = 'bp-scan-entry';
+  div.innerHTML = `
+    <div class="d-flex align-items-center gap-3 px-3 py-2 border-bottom border-secondary">
+      <i class="bi bi-${valid ? 'check-circle-fill text-success' : 'x-circle-fill text-danger'} fs-5"></i>
+      <div class="flex-grow-1">
+        <div class="fw-bold small">${ticket?.passenger || '—'}</div>
+        <div class="small opacity-50">${reason || (ticket?.from + ' → ' + ticket?.to) || ''}</div>
+      </div>
+      <div class="small opacity-50">${time}</div>
+    </div>`;
+  list.prepend(div);
+}
+
+function disconnectAll() {
+  stopCamera();
+  stopLocation();
+  if (ws) { ws.close(); ws = null; }
+}
+</script>
+{% endblock %}

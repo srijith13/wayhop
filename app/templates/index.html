@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="bp-hero position-relative overflow-hidden">
+  <div class="bp-hero-bg"></div>
+  <div class="container py-5 position-relative">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <!-- <div class="bp-hero-badge mb-3">
+          <i class="bi bi-broadcast-pin me-1"></i> Live tracking enabled
+        </div> -->
+        <h1 class="bp-hero-title">
+          Your Bus,<br>
+          <span class="bp-accent">Your Ticket.</span><br>
+          <span class="opacity-60">Instantly.</span>
+        </h1>
+        <p class="bp-hero-sub mt-3">
+          Book unreserved bus tickets in seconds. Get a QR code, board the bus,
+          and ride. No queues, no paper, no hassle.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="#routes" class="btn btn-warning btn-lg px-4 fw-bold">
+            <i class="bi bi-ticket-perforated me-2"></i>Book a Ticket
+          </a>
+        </div>
+      </div>
+      <!-- <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="bp-bus-illustration">
+          <div class="bp-bus-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="bp-bus-icon-wrap"><i class="bi bi-bus-front-fill"></i></div>
+              <div>
+                <div class="fw-bold bp-mono">KA-19-B-1234</div>
+                <div class="small opacity-60">City Express · Active</div>
+              </div>
+              <span class="ms-auto bp-badge-live">● LIVE</span>
+            </div>
+            <div class="bp-progress-stops mt-2">
+              <div class="bp-stop active"><span>Central BS</span></div>
+              <div class="bp-stop-line filled"></div>
+              <div class="bp-stop active"><span>Hampankatta</span></div>
+              <div class="bp-stop-line"></div>
+              <div class="bp-stop"><span>Kankanady</span></div>
+              <div class="bp-stop-line"></div>
+              <div class="bp-stop"><span>Airport</span></div>
+            </div>
+          </div>
+        </div>
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="bp-stats-bar">
+  <div class="container">
+    <div class="row g-0 text-center">
+      <div class="col-4">
+        <div class="bp-stat">
+          <div class="bp-stat-num">{{ routes|length }}</div>
+          <div class="bp-stat-label">Routes</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="bp-stat border-start border-end border-secondary">
+          <div class="bp-stat-num">{{ routes|sum(attribute='bus_count') }}</div>
+          <div class="bp-stat-label">Active Buses</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="bp-stat">
+          <div class="bp-stat-num">QR</div>
+          <div class="bp-stat-label">Digital Tickets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Routes -->
+<section class="container py-5" id="routes">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <h2 class="bp-section-title mb-0">Available Routes</h2>
+    <div class="bp-section-line flex-grow-1"></div>
+  </div>
+
+  <div class="row g-4">
+    {% for route in routes %}
+    <div class="col-md-6 col-xl-3">
+      <div class="bp-route-card h-100">
+        <div class="bp-route-card-header">
+          <div class="bp-route-number">#{{ route.route_id }}</div>
+          <h5 class="bp-route-name mt-2">{{ route.name }}</h5>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <i class="bi bi-geo-alt-fill text-warning" style="font-size:.75rem;"></i>
+            <span class="small opacity-70">{{ route.distance_km }} km</span>
+            <span class="ms-auto">
+              {% if route.bus_count > 0 %}
+                <span class="badge bg-success">{{ route.bus_count }} Active</span>
+              {% else %}
+                <span class="badge bg-secondary">No buses</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+        <div class="bp-route-card-body">
+          <!-- Origin → Destination -->
+          <div class="bp-od-row">
+            <div class="bp-od-stop">
+              <div class="bp-od-dot origin"></div>
+              <div class="bp-od-text">
+                <div class="bp-od-label">FROM</div>
+                <div class="bp-od-name">{{ route.from_stop }}</div>
+              </div>
+            </div>
+            <div class="bp-od-line"></div>
+            <div class="bp-od-stop">
+              <div class="bp-od-dot dest"></div>
+              <div class="bp-od-text text-end">
+                <div class="bp-od-label">TO</div>
+                <div class="bp-od-name">{{ route.to_stop }}</div>
+              </div>
+            </div>
+          </div>
+          <!-- Stops pills -->
+          <div class="bp-stops-wrap mt-3">
+            {% for stop in route.stops_list %}
+            <span class="bp-stop-pill">{{ stop }}</span>
+            {% endfor %}
+          </div>
+          <!-- Price -->
+          <div class="d-flex align-items-center justify-content-between mt-3">
+            <div>
+              <span class="bp-price-label">From</span>
+              <span class="bp-price">₹{{ route.price_per_stop|int }}</span>
+              <span class="bp-price-label"> /stop</span>
+            </div>
+          </div>
+        </div>
+        <div class="bp-route-card-footer">
+          {% if route.bus_count > 0 %}
+          <a href="/book/{{ route.route_id }}" class="btn btn-warning w-100 fw-bold">
+            <i class="bi bi-ticket-perforated me-2"></i>Book Now
+          </a>
+          {% else %}
+          <button class="btn btn-secondary w-100" disabled>No Buses Available</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="bp-how-section py-5">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <h2 class="bp-section-title mb-0">How It Works</h2>
+      <div class="bp-section-line flex-grow-1"></div>
+    </div>
+    <div class="row g-4 text-center">
+      {% for step in [
+        ("1", "bi-map-fill", "Choose Route & Bus", "Select your route and an available bus. Pick your boarding and drop stops."),
+        ("2", "bi-person-fill-check", "Enter Passenger Details", "Provide your name and phone number. Choose how many seats you need."),
+        ("3", "bi-qr-code", "Get Your QR Ticket", "Instant digital ticket with a secure QR code — show it to the conductor."),
+        ("4", "bi-broadcast-pin", "Track Live", "See exactly where your bus is in real-time on the map.")
+      ] %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="bp-step-card">
+          <div class="bp-step-num">{{ step[0] }}</div>
+          <div class="bp-step-icon"><i class="bi {{ step[1] }}"></i></div>
+          <h6 class="bp-step-title mt-3">{{ step[2] }}</h6>
+          <p class="small opacity-60 mb-0">{{ step[3] }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

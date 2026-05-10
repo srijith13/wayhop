@@ -1,0 +1,30 @@
+*.env
+*.pyc
+*.pyo
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+whvenv
+whvenv/
+.venv/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDEs / Editors
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Type checker 
+.mypy_cache/
+.pyre/

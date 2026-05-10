@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Book — {{ route.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/" class="text-warning">Routes</a></li>
+      <li class="breadcrumb-item active">Book — {{ route.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+
+    <!-- ── Booking Form ───────────────────────────────────────── -->
+    <div class="col-lg-7">
+      <div class="bp-card">
+        <div class="bp-card-header">
+          <i class="bi bi-ticket-perforated-fill me-2 text-warning"></i>
+          <span>Book Your Ticket</span>
+        </div>
+        <div class="bp-card-body">
+          <form method="post" action="/book/{{ route.route_id }}" id="bookingForm">
+
+            <!-- Bus Selection -->
+            <div class="mb-4">
+              <label class="bp-label"><i class="bi bi-bus-front me-1"></i>Select Bus</label>
+              {% if buses %}
+              <div class="row g-2" id="busSelector">
+                {% for bus in buses %}
+                <div class="col-12">
+                  <input type="radio" class="btn-check" name="bus_id" id="bus_{{ bus.bus_id }}"
+                         value="{{ bus.bus_id }}" required {% if loop.first %}checked{% endif %}>
+                  <label class="bp-bus-option w-100" for="bus_{{ bus.bus_id }}">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="bp-bus-option-icon">
+                        <i class="bi bi-bus-front-fill"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="fw-bold bp-mono">{{ bus.bus_number }}</div>
+                        <div class="small opacity-70">Driver: {{ bus.driver_name }}</div>
+                        <div class="small opacity-70">Conductor: {{ bus.conductor_name }}</div>
+                      </div>
+                      <div class="text-end">
+                        <span class="badge bg-success">Active</span>
+                        <div class="mt-1">
+                          <a href="/track/{{ bus.bus_id }}" target="_blank"
+                             class="small text-warning text-decoration-none"
+                             onclick="event.stopPropagation()">
+                            <i class="bi bi-broadcast-pin me-1"></i>Track
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <div class="alert alert-warning">No active buses on this route right now.</div>
+              {% endif %}
+            </div>
+
+            <!-- Stops -->
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6">
+                <label class="bp-label"><i class="bi bi-geo-alt me-1"></i>Boarding Stop</label>
+                <select class="form-select bp-select" name="from_stop" id="fromStop" required>
+                  {% for stop in route.stops_list %}
+                  <option value="{{ stop }}">{{ stop }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="bp-label"><i class="bi bi-geo-alt-fill me-1"></i>Destination Stop</label>
+                <select class="form-select bp-select" name="to_stop" id="toStop" required>
+                  {% for stop in route.stops_list %}
+                  <option value="{{ stop }}" {% if loop.last %}selected{% endif %}>{{ stop }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- Passenger Details -->
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6">
+                <label class="bp-label"><i class="bi bi-person me-1"></i>Passenger Name</label>
+                <input type="text" class="form-control bp-input" name="passenger_name"
+                       placeholder="Enter full name"  /> 
+                       <!-- required? -->
+              </div>
+              <div class="col-sm-6">
+                <label class="bp-label"><i class="bi bi-phone me-1"></i>Phone Number</label>
+                <input type="tel" class="form-control bp-input" name="phone"
+                       placeholder="+91 XXXXX XXXXX"  />
+                       <!-- required -->
+              </div>
+            </div>
+
+            <!-- Passengers Count -->
+            <div class="mb-4">
+              <label class="bp-label"><i class="bi bi-people me-1"></i>Number of Passengers</label>
+              <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-outline-warning btn-sm px-3" id="decBtn">−</button>
+                <input type="number" class="form-control bp-input text-center"
+                       name="num_passengers" id="numPassengers" value="1" min="1" max="10"
+                       style="max-width:80px;" readonly />
+                <button type="button" class="btn btn-outline-warning btn-sm px-3" id="incBtn">+</button>
+              </div>
+            </div>
+
+            <hr class="border-secondary" />
+
+            <!-- Price Preview -->
+            <div class="bp-price-preview mb-4" id="pricePreview">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="opacity-70">Estimated Fare</span>
+                <span class="bp-price-big" id="fareDisplay">₹—</span>
+              </div>
+              <div class="small opacity-50 mt-1" id="fareBreakdown"></div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold" id="submitBtn"
+                    {% if not buses %}disabled{% endif %}>
+              <i class="bi bi-lock-fill me-2"></i>Confirm &amp; Pay — <span id="btnFare">₹0</span>
+            </button>
+            <p class="text-center small opacity-50 mt-2">
+              <i class="bi bi-shield-check me-1"></i>Secure checkout — QR ticket generated instantly
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Route Summary ──────────────────────────────────────── -->
+    <div class="col-lg-5">
+      <div class="bp-card mb-3">
+        <div class="bp-card-header">
+          <i class="bi bi-map-fill me-2 text-warning"></i>Route Details
+        </div>
+        <div class="bp-card-body">
+          <h5 class="fw-bold">{{ route.name }}</h5>
+          <div class="d-flex justify-content-between small opacity-60 mb-3">
+            <span>{{ route.distance_km }} km</span>
+            <span>₹{{ route.price_per_stop|int }} per stop</span>
+          </div>
+          <!-- Vertical stops timeline -->
+          <div class="bp-timeline">
+            {% for stop in route.stops_list %}
+            <div class="bp-tl-item {% if loop.first %}origin{% elif loop.last %}dest{% endif %}">
+              <div class="bp-tl-dot"></div>
+              {% if not loop.last %}<div class="bp-tl-line"></div>{% endif %}
+              <div class="bp-tl-label">{{ stop }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="bp-card">
+        <div class="bp-card-body">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-info-circle text-warning"></i>
+            <strong>About Unreserved Tickets</strong>
+          </div>
+          <ul class="small opacity-70 mb-0 ps-3">
+            <li>No seat reservation — first come, first served</li>
+            <li>QR code is valid for this journey only</li>
+            <li>Show QR to conductor for verification</li>
+            <li>Non-transferable — one ticket per booking</li>
+            <li>No refunds after verification</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const stops     = {{ route.stops_list | tojson }};
+const pps       = {{ route.price_per_stop }};
+const fromSel   = document.getElementById('fromStop');
+const toSel     = document.getElementById('toStop');
+const numInput  = document.getElementById('numPassengers');
+const fareEl    = document.getElementById('fareDisplay');
+const breakEl   = document.getElementById('fareBreakdown');
+const btnFare   = document.getElementById('btnFare');
+
+function calcFare() {
+  const fi = stops.indexOf(fromSel.value);
+  const ti = stops.indexOf(toSel.value);
+  const n  = parseInt(numInput.value) || 1;
+  const numStops = Math.abs(ti - fi);
+  if (fi === ti || fi < 0 || ti < 0) {
+    fareEl.textContent = '—';
+    breakEl.textContent = 'Select different boarding and destination stops';
+    btnFare.textContent = '₹0';
+    return;
+  }
+  const fare = numStops * pps * n;
+  fareEl.textContent = '₹' + fare.toFixed(0);
+  breakEl.textContent = `${numStops} stop${numStops>1?'s':''} × ₹${pps} × ${n} passenger${n>1?'s':''}`;
+  btnFare.textContent = '₹' + fare.toFixed(0);
+}
+
+fromSel.addEventListener('change', calcFare);
+toSel.addEventListener('change', calcFare);
+numInput.addEventListener('change', calcFare);
+
+document.getElementById('incBtn').onclick = () => {
+  if (parseInt(numInput.value) < 10) { numInput.value = parseInt(numInput.value) + 1; calcFare(); }
+};
+document.getElementById('decBtn').onclick = () => {
+  if (parseInt(numInput.value) > 1) { numInput.value = parseInt(numInput.value) - 1; calcFare(); }
+};
+
+// Prevent same stop selection
+toSel.addEventListener('change', () => {
+  if (toSel.value === fromSel.value) {
+    const idx = stops.indexOf(toSel.value);
+    toSel.value = stops[idx < stops.length - 1 ? idx + 1 : idx - 1];
+  }
+  calcFare();
+});
+
+calcFare();
+</script>
+{% endblock %}

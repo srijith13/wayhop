@@ -1,0 +1,459 @@
+/* ═══════════════════════════════════════════════════════
+   BusPass — Custom Styles (Darkly + Custom Layer)
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Fonts & Base ─────────────────────────────────────── */
+:root {
+  --bp-amber:    #f59e0b;
+  --bp-amber-d:  #d97706;
+  --bp-teal:     #06b6d4;
+  --bp-dark:     #1a1d24;
+  --bp-darker:   #13151c;
+  --bp-card-bg:  #1e2130;
+  --bp-border:   rgba(255,255,255,0.08);
+  --bp-text-dim: rgba(255,255,255,0.5);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bp-darker);
+  color: #e2e8f0;
+}
+
+h1, h2, h3, h4, h5, .bp-brand, .bp-hero-title {
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.bp-mono { font-family: 'Space Mono', monospace; }
+.bp-accent { color: var(--bp-amber); }
+
+/* ── Navbar ───────────────────────────────────────────── */
+.bp-navbar {
+  background: rgba(19, 21, 28, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bp-border);
+  padding: .6rem 1rem;
+}
+.bp-logo-icon {
+  width: 36px; height: 36px;
+  background: var(--bp-amber);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #000; font-size: 1.1rem;
+}
+.bp-brand { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+.navbar-nav .nav-link { font-weight: 600; padding: .4rem .8rem; border-radius: 6px; transition: .2s; }
+.navbar-nav .nav-link.active, .navbar-nav .nav-link:hover {
+  color: var(--bp-amber) !important; background: rgba(245,158,11,.08);
+}
+
+/* ── Hero Section ─────────────────────────────────────── */
+.bp-hero { background: var(--bp-darker); padding: 4rem 0 3rem; }
+.bp-hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(245,158,11,.07) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 80% at 20% 80%, rgba(6,182,212,.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+.bp-hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.25);
+  color: var(--bp-amber); border-radius: 20px; padding: .3rem .8rem; font-size: .85rem; font-weight: 600;
+}
+.bp-hero-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; line-height: 1.1; }
+.bp-hero-sub { font-size: 1.05rem; opacity: .7; max-width: 480px; }
+
+/* Bus Illustration Card */
+.bp-bus-illustration { padding: 1rem; }
+.bp-bus-card {
+  background: var(--bp-card-bg);
+  border: 1px solid var(--bp-border);
+  border-radius: 16px; padding: 1.5rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  min-width: 320px;
+}
+.bp-bus-icon-wrap {
+  width: 48px; height: 48px;
+  background: rgba(245,158,11,.15); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bp-amber); font-size: 1.4rem;
+}
+.bp-badge-live {
+  background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3);
+  color: #10b981; font-size: .75rem; font-weight: 700;
+  padding: .2rem .5rem; border-radius: 20px;
+  animation: pulse-live 2s infinite;
+}
+@keyframes pulse-live { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+/* Progress stops in hero card */
+.bp-progress-stops { display: flex; align-items: center; gap: 0; }
+.bp-stop { display: flex; flex-direction: column; align-items: center; }
+.bp-stop span { font-size: .65rem; opacity: .6; white-space: nowrap; }
+.bp-stop::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.3);
+  margin-bottom: 4px;
+}
+.bp-stop.active::before { background: var(--bp-amber); border-color: var(--bp-amber); }
+.bp-stop-line { flex: 1; height: 2px; background: rgba(255,255,255,.1); min-width: 20px; }
+.bp-stop-line.filled { background: var(--bp-amber); }
+
+/* ── Stats Bar ────────────────────────────────────────── */
+.bp-stats-bar {
+  background: var(--bp-card-bg);
+  border-top: 1px solid var(--bp-border);
+  border-bottom: 1px solid var(--bp-border);
+}
+.bp-stat { padding: 1rem .5rem; }
+.bp-stat-num { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--bp-amber); }
+.bp-stat-label { font-size: .75rem; opacity: .5; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ── Section Titles ───────────────────────────────────── */
+.bp-section-title { font-family: 'Rajdhani', sans-serif; font-size: 1.6rem; font-weight: 700; }
+.bp-section-line { height: 1px; background: var(--bp-border); }
+
+/* ── Route Cards ──────────────────────────────────────── */
+.bp-route-card {
+  background: var(--bp-card-bg);
+  border: 1px solid var(--bp-border);
+  border-radius: 16px; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  display: flex; flex-direction: column;
+}
+.bp-route-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0,0,0,.4);
+  border-color: rgba(245,158,11,.2);
+}
+.bp-route-card-header {
+  background: rgba(255,255,255,.03);
+  border-bottom: 1px solid var(--bp-border);
+  padding: 1rem 1.2rem;
+}
+.bp-route-number {
+  font-family: 'Space Mono', monospace; font-size: .7rem;
+  color: var(--bp-amber); opacity: .7;
+}
+.bp-route-name { font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 600; margin: 0; }
+.bp-route-card-body { padding: 1.2rem; flex-grow: 1; }
+.bp-route-card-footer { padding: .8rem 1.2rem; border-top: 1px solid var(--bp-border); }
+
+/* OD Row (Origin → Destination) */
+.bp-od-row { display: flex; align-items: center; gap: .5rem; }
+.bp-od-stop { display: flex; align-items: center; gap: .5rem; flex: 1; }
+.bp-od-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.bp-od-dot.origin { background: var(--bp-teal); }
+.bp-od-dot.dest   { background: var(--bp-amber); }
+.bp-od-label { font-size: .6rem; opacity: .5; text-transform: uppercase; letter-spacing: .05em; }
+.bp-od-name  { font-size: .85rem; font-weight: 600; }
+.bp-od-line  { flex: 1; height: 1px; background: var(--bp-border); margin: 0 4px; }
+
+/* Stop pills */
+.bp-stops-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+.bp-stop-pill {
+  font-size: .65rem; padding: .15rem .5rem;
+  background: rgba(255,255,255,.06); border: 1px solid var(--bp-border);
+  border-radius: 20px; white-space: nowrap;
+}
+
+/* Price */
+.bp-price-label { font-size: .75rem; opacity: .5; }
+.bp-price { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--bp-amber); }
+
+/* ── How It Works Steps ───────────────────────────────── */
+.bp-how-section { background: rgba(255,255,255,.02); border-top: 1px solid var(--bp-border); }
+.bp-step-card {
+  background: var(--bp-card-bg); border: 1px solid var(--bp-border); border-radius: 16px;
+  padding: 2rem 1rem; height: 100%;
+  transition: border-color .2s;
+}
+.bp-step-card:hover { border-color: rgba(245,158,11,.2); }
+.bp-step-num {
+  font-family: 'Rajdhani', sans-serif; font-size: .8rem; font-weight: 700;
+  color: var(--bp-amber); opacity: .6; margin-bottom: .5rem;
+}
+.bp-step-icon { font-size: 2rem; color: var(--bp-amber); }
+.bp-step-title { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 1rem; }
+
+/* ── Cards (generic) ─────────────────────────────────── */
+.bp-card {
+  background: var(--bp-card-bg); border: 1px solid var(--bp-border); border-radius: 16px; overflow: hidden;
+}
+.bp-card-header {
+  padding: .8rem 1.2rem;
+  background: rgba(255,255,255,.03);
+  border-bottom: 1px solid var(--bp-border);
+  display: flex; align-items: center;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 1.05rem;
+}
+.bp-card-body { padding: 1.2rem; }
+
+/* ── Form Inputs ─────────────────────────────────────── */
+.bp-label {
+  display: block; font-size: .85rem; font-weight: 600; margin-bottom: .4rem; opacity: .8;
+}
+.bp-input, .bp-select {
+  background: rgba(255,255,255,.05) !important;
+  border: 1px solid var(--bp-border) !important;
+  color: #e2e8f0 !important; border-radius: 10px !important;
+  transition: border-color .2s !important;
+}
+.bp-input:focus, .bp-select:focus {
+  border-color: var(--bp-amber) !important;
+  box-shadow: 0 0 0 3px rgba(245,158,11,.12) !important;
+}
+.bp-input::placeholder { opacity: .4 !important; }
+
+/* Bus option radio buttons */
+.bp-bus-option {
+  display: block; padding: .8rem 1rem;
+  background: rgba(255,255,255,.04); border: 1.5px solid var(--bp-border);
+  border-radius: 12px; cursor: pointer; transition: all .2s;
+}
+.btn-check:checked + .bp-bus-option {
+  border-color: var(--bp-amber);
+  background: rgba(245,158,11,.07);
+  box-shadow: 0 0 0 3px rgba(245,158,11,.1);
+}
+.bp-bus-option:hover { border-color: rgba(245,158,11,.4); }
+.bp-bus-option-icon {
+  width: 40px; height: 40px; background: rgba(245,158,11,.12); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bp-amber); font-size: 1.2rem; flex-shrink: 0;
+}
+
+/* Price preview */
+.bp-price-preview {
+  background: rgba(245,158,11,.06); border: 1px solid rgba(245,158,11,.15);
+  border-radius: 12px; padding: 1rem 1.2rem;
+}
+.bp-price-big { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--bp-amber); }
+
+/* ── Timeline (vertical stops) ───────────────────────── */
+.bp-timeline { display: flex; flex-direction: column; }
+.bp-tl-item { display: flex; align-items: flex-start; gap: 12px; position: relative; }
+.bp-tl-dot {
+  width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.3);
+}
+.bp-tl-item.origin .bp-tl-dot { background: var(--bp-teal); border-color: var(--bp-teal); }
+.bp-tl-item.dest   .bp-tl-dot { background: var(--bp-amber); border-color: var(--bp-amber); }
+.bp-tl-line { width: 2px; background: var(--bp-border); min-height: 24px; margin-left: 5px; }
+.bp-tl-label { font-size: .9rem; padding-bottom: 1rem; }
+
+/* ── Ticket Design ───────────────────────────────────── */
+.bp-ticket {
+  background: var(--bp-card-bg); border: 1px solid var(--bp-border);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.5);
+}
+.bp-ticket-header {
+  background: linear-gradient(135deg, #1a1d24 0%, #252838 100%);
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--bp-border);
+}
+.bp-brand-sm {
+  font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: 700;
+}
+.bp-ticket-uid { font-size: 1rem; font-weight: 700; color: var(--bp-amber); letter-spacing: 2px; }
+
+/* Perforation effect */
+.bp-perforation {
+  display: flex; align-items: center; padding: 0 1rem;
+  border-top: 2px dashed rgba(255,255,255,.1);
+  position: relative;
+}
+.bp-perforation::before, .bp-perforation::after {
+  content: ''; position: absolute;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bp-darker); border: 1px solid var(--bp-border);
+  top: 50%; transform: translateY(-50%);
+}
+.bp-perforation::before { left: -12px; }
+.bp-perforation::after  { right: -12px; }
+
+.bp-ticket-route { border-bottom: 1px solid var(--bp-border); }
+.bp-ticket-stop-label { font-size: .65rem; opacity: .5; text-transform: uppercase; letter-spacing: .06em; }
+.bp-ticket-stop-name  { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; }
+.bp-ticket-arrow { opacity: .6; }
+
+.bp-ticket-details { border-bottom: 1px solid var(--bp-border); }
+.bp-detail-label { font-size: .7rem; opacity: .5; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+.bp-detail-value { font-size: .9rem; font-weight: 600; }
+
+/* QR section */
+.bp-ticket-qr { background: rgba(255,255,255,.02); }
+.bp-qr-wrap {
+  background: #fff; padding: 12px; border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.bp-qr-img { width: 200px; height: 200px; display: block; }
+
+.bp-ticket-footer { background: rgba(255,255,255,.02); }
+
+/* Success banner */
+.bp-success-banner {
+  display: flex; align-items: center; gap: 1rem;
+  background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.25);
+  border-radius: 12px; padding: 1rem 1.2rem;
+}
+.bp-success-icon { color: #10b981; font-size: 1.8rem; }
+
+/* ── Track Page ───────────────────────────────────────── */
+.bp-track-header {
+  background: var(--bp-card-bg); border-bottom: 1px solid var(--bp-border);
+}
+.bp-live-dot-wrap { display: flex; align-items: center; gap: 8px; }
+.bp-live-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  transition: background .3s;
+}
+.bp-live-dot.active {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16,185,129,.2);
+  animation: pulse-live 2s infinite;
+}
+
+.bp-track-sidebar {
+  width: 280px; flex-shrink: 0;
+  background: var(--bp-card-bg);
+  border-left: 1px solid var(--bp-border);
+  overflow-y: auto;
+}
+.bp-sidebar-section { padding: 1rem; border-bottom: 1px solid var(--bp-border); }
+.bp-sidebar-title {
+  font-family: 'Rajdhani', sans-serif; font-size: .85rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; opacity: .5; margin-bottom: .6rem;
+}
+.bp-info-row { font-size: .88rem; margin-bottom: .4rem; }
+
+/* Speed overlay on map */
+.bp-speed-overlay {
+  position: absolute; bottom: 24px; left: 24px;
+  background: rgba(19,21,28,.9); border: 1px solid var(--bp-border);
+  border-radius: 12px; padding: .6rem 1rem; text-align: center;
+  backdrop-filter: blur(8px);
+  display: flex; align-items: baseline; gap: 4px;
+}
+.bp-speed-num { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--bp-amber); }
+.bp-speed-unit { font-size: .7rem; opacity: .5; }
+
+.bp-no-signal {
+  position: absolute; inset: 0;
+  background: rgba(13,15,20,.8); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 0; z-index: 1000;
+}
+
+/* Leaflet bus icon */
+.bp-map-bus {
+  width: 44px; height: 44px;
+  background: var(--bp-amber); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #000; font-size: 1.3rem;
+  box-shadow: 0 4px 16px rgba(245,158,11,.5);
+  border: 3px solid #fff;
+}
+
+/* ── Conductor Page ───────────────────────────────────── */
+.bp-conductor-avatar {
+  width: 72px; height: 72px; background: rgba(245,158,11,.12);
+  border: 2px solid rgba(245,158,11,.25); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bp-amber); font-size: 2rem;
+}
+.bp-conductor-avatar-sm {
+  width: 44px; height: 44px; background: rgba(245,158,11,.12);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bp-amber); font-size: 1.2rem;
+}
+
+.bp-location-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,.04); border: 1px solid var(--bp-border);
+  border-radius: 12px; padding: .8rem 1rem;
+}
+
+.bp-stat-sm { padding: .5rem; }
+.bp-stat-num-sm { font-family: 'Rajdhani', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--bp-amber); }
+.bp-stat-label-sm { font-size: .7rem; opacity: .5; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Scanner */
+.bp-scanner-wrap {
+  width: 100%; max-width: 360px;
+  border-radius: 12px; overflow: hidden;
+  background: #000; aspect-ratio: 4/3;
+}
+.bp-scanner-overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.bp-scanner-frame {
+  width: 200px; height: 200px;
+  border: 2px solid var(--bp-amber);
+  border-radius: 12px; position: relative;
+  box-shadow: 0 0 0 4000px rgba(0,0,0,.4);
+}
+.bp-scanner-line {
+  position: absolute; left: calc(50% - 100px); width: 200px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--bp-amber), transparent);
+  animation: scan-line 2s linear infinite;
+  top: 50%;
+}
+@keyframes scan-line {
+  0%   { transform: translateY(-100px); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(100px); opacity: 0; }
+}
+.bp-scanner-placeholder {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(255,255,255,.03);
+}
+
+/* Verify results */
+.bp-verify-success {
+  background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3);
+  border-radius: 12px; padding: 1rem; color: #34d399;
+}
+.bp-verify-fail {
+  background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3);
+  border-radius: 12px; padding: .8rem 1rem; color: #f87171;
+  display: flex; align-items: center; gap: .5rem;
+}
+.bp-vd-label { font-size: .7rem; opacity: .6; text-transform: uppercase; margin-bottom: 2px; }
+.bp-vd-val   { font-weight: 600; color: #e2e8f0; font-size: .9rem; }
+
+/* ── Footer ───────────────────────────────────────────── */
+.bp-footer {
+  background: var(--bp-darker);
+  border-top: 1px solid var(--bp-border);
+}
+
+/* ── Utilities ────────────────────────────────────────── */
+.opacity-40 { opacity: .4; }
+.opacity-50 { opacity: .5; }
+.opacity-60 { opacity: .6; }
+.opacity-70 { opacity: .7; }
+
+/* ── Print Styles ─────────────────────────────────────── */
+@media print {
+  .bp-navbar, footer, .btn, nav { display: none !important; }
+  .bp-ticket { box-shadow: none !important; border: 1px solid #ccc !important; }
+  body { background: white !important; color: black !important; }
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 768px) {
+  .bp-hero { padding: 2.5rem 0 2rem; }
+  .bp-track-header .d-flex { flex-direction: column; align-items: flex-start; }
+  .bp-ticket-qr .bp-qr-img { width: 160px; height: 160px; }
+  .bp-scanner-wrap { max-width: 100%; }
+}
